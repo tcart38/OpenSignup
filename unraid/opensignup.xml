@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>OpenSignup</Name>
+  <Repository>ghcr.io/tcart38/opensignup:latest</Repository>
+  <Registry>https://github.com/tcart38/OpenSignup/pkgs/container/opensignup</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/tcart38/OpenSignup/issues</Support>
+  <Project>https://github.com/tcart38/OpenSignup</Project>
+  <Overview>Ad-free, open-source sign-up sheets for potlucks, snack rotas and volunteer shifts. Participants never need an account. This one container runs the web app, the reminder worker and its own database, and keeps everything in the appdata folder. Set Public URL, Organizer emails and the email settings before you start it.</Overview>
+  <Category>Productivity: Tools:</Category>
+  <WebUI>http://[IP]:[PORT:3000]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/tcart38/OpenSignup/main/unraid/opensignup.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/tcart38/OpenSignup/main/docs/assets/logo.png</Icon>
+  <ExtraParams>--restart=unless-stopped</ExtraParams>
+  <Config Name="Web UI port" Target="3000" Default="3000" Mode="tcp" Description="Port the site is served on. Point your Cloudflare tunnel at http://[unraid-ip]:this-port." Type="Port" Display="always" Required="true" Mask="false">3000</Config>
+  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/opensignup" Mode="rw" Description="Database, generated secrets. Back this folder up." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/opensignup</Config>
+  <Config Name="Public URL" Target="NEXT_PUBLIC_APP_URL" Default="" Mode="" Description="The address people open, with https and no trailing slash, e.g. https://signups.example.org. Sign-in links and share links use it." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="Organizer emails" Target="ORGANIZER_EMAILS" Default="" Mode="" Description="Who may sign in and create sheets: comma-separated addresses, or @yourdomain.com for a whole domain. Leave blank and anyone on the internet can make an account." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="Site name" Target="NEXT_PUBLIC_INSTANCE_NAME" Default="OpenSignup" Mode="" Description="Shown in the header, footer and emails." Type="Variable" Display="always" Required="false" Mask="false">OpenSignup</Config>
+  <Config Name="Contact email" Target="NEXT_PUBLIC_SUPPORT_EMAIL" Default="" Mode="" Description="Public contact address shown in the footer and privacy page." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="Governing law" Target="NEXT_PUBLIC_GOVERNING_LAW" Default="" Mode="" Description="Jurisdiction for the terms page, e.g. California, USA." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="Email transport" Target="EMAIL_TRANSPORT" Default="smtp|resend|console" Mode="" Description="smtp for any mail provider, resend for Resend. console only prints emails to the log (no one can sign in)." Type="Variable" Display="always" Required="true" Mask="false">smtp</Config>
+  <Config Name="Email from" Target="EMAIL_FROM" Default="" Mode="" Description="Sender, e.g. Signups &lt;you@gmail.com&gt;. Must be an address your provider lets you send from." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="SMTP host" Target="SMTP_HOST" Default="" Mode="" Description="e.g. smtp.gmail.com" Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="SMTP port" Target="SMTP_PORT" Default="587" Mode="" Description="587 (STARTTLS) or 465 (TLS)." Type="Variable" Display="always" Required="false" Mask="false">587</Config>
+  <Config Name="SMTP user" Target="SMTP_USER" Default="" Mode="" Description="Usually your full email address." Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="SMTP password" Target="SMTP_PASSWORD" Default="" Mode="" Description="For Gmail, an App Password (Google account, Security, App passwords), not your normal password." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Resend API key" Target="RESEND_API_KEY" Default="" Mode="" Description="Only when Email transport is resend." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Client IP header" Target="CLIENT_IP_HEADER" Default="cf-connecting-ip" Mode="" Description="Header holding the visitor's real IP, for rate limits. cf-connecting-ip behind Cloudflare. Blank when there's no proxy." Type="Variable" Display="advanced" Required="false" Mask="false">cf-connecting-ip</Config>
+  <Config Name="Source code URL" Target="NEXT_PUBLIC_SOURCE_URL" Default="https://github.com/tcart38/OpenSignup" Mode="" Description="Linked in the footer, as the AGPL license requires for a modified copy." Type="Variable" Display="advanced" Required="true" Mask="false">https://github.com/tcart38/OpenSignup</Config>
+  <Config Name="Operator name" Target="NEXT_PUBLIC_OPERATOR_NAME" Default="" Mode="" Description="Your name or organisation, shown as the data controller on the privacy page. Optional." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Language" Target="DEFAULT_LOCALE" Default="" Mode="" Description="Optional: en or sv. Blank lets each organizer choose." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Auth secret" Target="AUTH_SECRET" Default="" Mode="" Description="Optional. Blank generates one and keeps it in the Data folder." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="External database URL" Target="DATABASE_URL" Default="" Mode="" Description="Optional. Blank uses the database built into this container." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+</Container>

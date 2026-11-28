@@ -12,6 +12,7 @@ import { getEnv } from '@/lib/env';
 import { normalizeEmail } from '@/schemas/common';
 import { SignupAdapter } from './adapter';
 import { buildOAuthProviders } from './oauth-providers';
+import { isAllowedOrganizer } from './organizer-allowlist';
 import { canonicalizeMagicLinkUrl, buildConfirmationUrl } from './magic-link-url';
 import { extractEmailDomain } from './email-domain';
 import { authLogger } from './logger';
@@ -52,6 +53,9 @@ function buildConfig(): NextAuthConfig {
             email: subject,
             ip: await getCurrentRequestIp(),
           });
+          // Not an organizer this instance lets in: nothing is sent, and the
+          // person sees the same page as if it had been (see `signIn` below).
+          if (!isAllowedOrganizer(subject, getEnv().ORGANIZER_EMAILS)) return;
           // Only now, once the request is charged to the limits above: the
           // language of the account at this address, else the instance's.
           const locale = await signInEmailLocale(getDb(), subject);
@@ -103,6 +107,15 @@ function buildConfig(): NextAuthConfig {
       error: '/login',
     },
     callbacks: {
+      // ORGANIZER_EMAILS, when set, keeps everyone else out of the organizer
+      // app. Asking for a sign-in email is let through here and dropped in
+      // `sendVerificationRequest`, so an address not on the list sees the same
+      // "check your email" page as one that is and the form doesn't say who
+      // is allowed. Using a link, a code or a provider is refused.
+      async signIn({ user, email }) {
+        if (email?.verificationRequest) return true;
+        return isAllowedOrganizer(user?.email, getEnv().ORGANIZER_EMAILS);
+      },
       async session({ session, user }) {
         if (session.user && user) {
           session.user.id = user.id;

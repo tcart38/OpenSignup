@@ -79,3 +79,13 @@ describe('getCurrentRequestAcceptLanguage', () => {
     expect(await getCurrentRequestAcceptLanguage()).toBeNull();
   });
 });
+
+describe('extractClientIp with CLIENT_IP_HEADER', () => {
+  it('reads only the trusted header, ignoring a forged x-forwarded-for', () => {
+    const h = new Headers({ 'x-forwarded-for': '6.6.6.6', 'cf-connecting-ip': '203.0.113.7' });
+    expect(extractClientIp(h, 'CF-Connecting-IP')).toBe('203.0.113.7');
+    expect(extractClientIp(new Headers({ 'x-forwarded-for': '6.6.6.6' }), 'cf-connecting-ip')).toBe(
+      null,
+    );
+  });
+});

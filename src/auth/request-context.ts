@@ -1,8 +1,20 @@
 import { isIP } from 'node:net';
 import { headers } from 'next/headers';
 
-export function extractClientIp(h: Headers): string | null {
-  const raw = h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip')?.trim() || null;
+/**
+ * The client's IP, for rate limits. `CLIENT_IP_HEADER` names one header to
+ * trust instead, for a proxy that sets it and overwrites what the client
+ * sent: `cf-connecting-ip` behind Cloudflare, where the first
+ * `x-forwarded-for` entry is whatever the client put there.
+ */
+export function extractClientIp(
+  h: Headers,
+  trusted: string | undefined = process.env.CLIENT_IP_HEADER,
+): string | null {
+  const header = trusted?.trim().toLowerCase();
+  const raw = header
+    ? h.get(header)?.split(',')[0]?.trim() || null
+    : h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip')?.trim() || null;
   return raw && isIP(raw) ? raw : null;
 }
 
