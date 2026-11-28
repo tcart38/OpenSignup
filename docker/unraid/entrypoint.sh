@@ -7,17 +7,80 @@ DATA=/data
 mkdir -p "$DATA"
 
 fail() { echo "opensignup: $*" >&2; exit 1; }
+# On a failed start, wait before exiting: Docker restarts the container at
+# once, and a tight restart loop closes Unraid's log window before the error
+# can be read.
+trap 'rc=$?; if [ "$rc" -ne 0 ]; then echo "opensignup: stopped with an error (above). Waiting 60s before exiting so you can read the log." >&2; sleep 60; fi' EXIT
 
-# --- Required settings -------------------------------------------------------
-: "${NEXT_PUBLIC_APP_URL:?Set NEXT_PUBLIC_APP_URL to the address people open, e.g. https://signups.example.org}"
-: "${NEXT_PUBLIC_SUPPORT_EMAIL:?Set NEXT_PUBLIC_SUPPORT_EMAIL to a contact address shown in the footer}"
-: "${NEXT_PUBLIC_GOVERNING_LAW:?Set NEXT_PUBLIC_GOVERNING_LAW to your jurisdiction, e.g. California, USA}"
-export NEXT_PUBLIC_SOURCE_URL="${NEXT_PUBLIC_SOURCE_URL:-https://github.com/richshaw/OpenSignup}"
+# --- Settings ----------------------------------------------------------------
+# A blank field in a template must not stop the container: Unraid restarts it
+# over and over and the log window closes before anyone can read why. Each
+# missing setting gets a working default and a warning in the log instead.
+warn() { echo "opensignup: WARNING: $*" >&2; }
+
+first_organizer="$(printf '%s' "${ORGANIZER_EMAILS:-}" | cut -d, -f1 | tr -d ' ')"
+case "$first_organizer" in *@*.*) ;; *) first_organizer="" ;; esac
+
+if [ -z "${NEXT_PUBLIC_APP_URL:-}" ]; then
+  export NEXT_PUBLIC_APP_URL="http://localhost:${PORT}"
+  warn "Public URL (NEXT_PUBLIC_APP_URL) is blank, using $NEXT_PUBLIC_APP_URL. Sign-in and share links will be wrong until you set it."
+fi
+if [ -z "${NEXT_PUBLIC_SUPPORT_EMAIL:-}" ]; then
+  export NEXT_PUBLIC_SUPPORT_EMAIL="${first_organizer:-${SMTP_USER:-contact@example.com}}"
+  warn "Contact email (NEXT_PUBLIC_SUPPORT_EMAIL) is blank, showing $NEXT_PUBLIC_SUPPORT_EMAIL in the footer."
+fi
+if [ -z "${NEXT_PUBLIC_GOVERNING_LAW:-}" ]; then
+  export NEXT_PUBLIC_GOVERNING_LAW="the jurisdiction where the operator is based"
+  warn "Governing law (NEXT_PUBLIC_GOVERNING_LAW) is blank, using a generic phrase on the terms page."
+fi
+if [ -z "${ORGANIZER_EMAILS:-}" ]; then
+  warn "Organizer emails (ORGANIZER_EMAILS) is blank: anyone who can reach this site can make an organizer account."
+fi
+export NEXT_PUBLIC_SOURCE_URL="${NEXT_PUBLIC_SOURCE_URL:-https://github.com/tcart38/OpenSignup}"
 export NEXT_PUBLIC_INSTANCE_NAME="${NEXT_PUBLIC_INSTANCE_NAME:-OpenSignup}"
 # The app checks sign-in callbacks against AUTH_URL; it is the same address.
 export AUTH_URL="${AUTH_URL:-$NEXT_PUBLIC_APP_URL}"
+
+# Email: settings that can't send would stop the app, so fall back to printing
+# emails in this log and say what's missing.
 export EMAIL_TRANSPORT="${EMAIL_TRANSPORT:-console}"
-export EMAIL_FROM="${EMAIL_FROM:-$NEXT_PUBLIC_INSTANCE_NAME <$NEXT_PUBLIC_SUPPORT_EMAIL>}"
+case "$EMAIL_TRANSPORT" in
+  smtp)
+    if [ -z "${SMTP_HOST:-}" ]; then
+      warn "Email transport is smtp but SMTP host is blank. Emails go to this log instead, so nobody can sign in by email."
+      export EMAIL_TRANSPORT=console
+    fi
+    export SMTP_PORT="${SMTP_PORT:-587}"
+    if [ -n "${SMTP_USER:-}" ] && [ -z "${SMTP_PASSWORD:-}" ]; then
+      warn "SMTP user is set but SMTP password is blank. Emails go to this log instead."
+      export EMAIL_TRANSPORT=console
+    elif [ -z "${SMTP_USER:-}" ] && [ -n "${SMTP_PASSWORD:-}" ]; then
+      warn "SMTP password is set but SMTP user is blank. Emails go to this log instead."
+      export EMAIL_TRANSPORT=console
+    fi
+    ;;
+  resend)
+    if [ -z "${RESEND_API_KEY:-}" ]; then
+      warn "Email transport is resend but the Resend API key is blank. Emails go to this log instead."
+      export EMAIL_TRANSPORT=console
+    fi
+    ;;
+  console) warn "Email transport is console: emails are printed in this log, not sent." ;;
+  *)
+    warn "Email transport '$EMAIL_TRANSPORT' isn't smtp, resend or console. Emails go to this log instead."
+    export EMAIL_TRANSPORT=console
+    ;;
+esac
+# Gmail and most providers only send from the account's own address.
+if [ -z "${EMAIL_FROM:-}" ]; then
+  from_addr="${SMTP_USER:-$NEXT_PUBLIC_SUPPORT_EMAIL}"
+  case "$from_addr" in *@*) ;; *) from_addr="$NEXT_PUBLIC_SUPPORT_EMAIL" ;; esac
+  export EMAIL_FROM="$NEXT_PUBLIC_INSTANCE_NAME <$from_addr>"
+fi
+case "${DEFAULT_LOCALE:-}" in
+  ''|en|sv) ;;
+  *) warn "Language '$DEFAULT_LOCALE' isn't en or sv, ignoring it."; unset DEFAULT_LOCALE ;;
+esac
 
 # --- AUTH_SECRET: generated once and kept in /data if not given --------------
 if [ -z "${AUTH_SECRET:-}" ]; then
