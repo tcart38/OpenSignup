@@ -1,0 +1,57 @@
+name: Unraid image
+
+# Builds the one-container image (Dockerfile.unraid) and publishes it to the
+# GitHub Container Registry as ghcr.io/<owner>/opensignup. `latest` follows
+# main; every branch also gets a tag of its own name, and a v1.2.3 tag gets
+# its version. Settings are given when the container starts, so nothing about
+# an instance is built in. See docs/unraid.md.
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: unraid-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/opensignup
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=sha,format=short
+          labels: |
+            org.opencontainers.image.title=OpenSignup
+            org.opencontainers.image.description=Ad-free sign-up sheets, in one container
+            org.opencontainers.image.licenses=AGPL-3.0
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.unraid
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: GIT_COMMIT_SHA=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

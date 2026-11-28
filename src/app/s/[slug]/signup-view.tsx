@@ -9,6 +9,7 @@ import { willSendReminder } from '@/lib/reminder-eligibility';
 import { Banner } from '@/components/banner';
 import { COMMIT_DIALOG_NAMESPACES } from './client-namespaces';
 import CommitDialog from './commit-dialog';
+import FindMySignup from './find-my-signup';
 import { toSignupViewSignup, toSignupViewSlots } from './public-signup';
 import {
   ACTION_SIZING,
@@ -299,6 +300,19 @@ export function SignupViewBody(props: SignupViewProps) {
                           {meta.join(' · ')}
                         </p>
                       ) : null}
+                      {slot.names.length ? (
+                        <p className="mt-0.5 text-sm text-ink [overflow-wrap:anywhere]">
+                          {t('takenBy', {
+                            names: slot.names
+                              .map((n) =>
+                                n.quantity > 1
+                                  ? t('nameWithCount', { name: n.name, count: n.quantity })
+                                  : n.name,
+                              )
+                              .join(', '),
+                          })}
+                        </p>
+                      ) : null}
                     </div>
                     <div className="flex shrink-0 items-center gap-3">
                       {count.text ? (
@@ -370,6 +384,7 @@ export function SignupViewBody(props: SignupViewProps) {
           </section>
         ))}
       </div>
+      {mode === 'live' ? <FindMySignup slug={slug} /> : null}
       {preview ? (
         // The disabled Sign up buttons' tip, as their description: in the
         // organizer's language and marked with it, which their `title`

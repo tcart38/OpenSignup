@@ -120,6 +120,10 @@ export const RateLimits = {
   // generous for legitimate participants, hostile to edit-token brute force
   // and unmetered DB hits.
   commitmentTokenOpsPerIp: { bucket: 'commit.token.ip', max: 30, windowSeconds: 60 },
+  // "Find my signup": an email stands in for the edit link, so each try is a
+  // guess at someone's address. Enough for a person who mistypes theirs a few
+  // times, too few to run a list of addresses against a signup.
+  findSignupByEmailPerIp: { bucket: 'find.email.ip', max: 10, windowSeconds: 600 },
   signupCreatePerOrganizer: { bucket: 'signup.create', max: 60, windowSeconds: 3600 },
   // Every call to the AI counts, so a description that gets questions takes
   // two: the first call and the one with the answers (the route's retry after

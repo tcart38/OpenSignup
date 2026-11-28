@@ -1089,6 +1089,65 @@ export async function committedBySlot(db: Db, signupId: string): Promise<Record<
 }
 
 /**
+ * Who holds a place on each slot, keyed by slot id, in sign-up order: each
+ * participant's name and how many places that sign-up holds. For the public
+ * page, which lists the names under each slot. Counts the same commitments
+ * `committedBySlot` does, so the names add up to the count beside them.
+ *
+ * Guard-free, like `committedBySlot`: call it only for a signup a read has
+ * already checked (`getPublicSignup`).
+ */
+export async function namesBySlot(
+  db: Db,
+  signupId: string,
+): Promise<Record<string, { name: string; quantity: number }[]>> {
+  const rows = await db
+    .select({
+      slotId: commitments.slotId,
+      name: participants.name,
+      quantity: commitments.quantity,
+    })
+    .from(commitments)
+    .innerJoin(participants, eq(participants.id, commitments.participantId))
+    .where(and(eq(commitments.signupId, signupId), holdsPlace))
+    .orderBy(asc(commitments.slotId), asc(commitments.position));
+  const out: Record<string, { name: string; quantity: number }[]> = {};
+  for (const r of rows) (out[r.slotId] ??= []).push({ name: r.name, quantity: r.quantity });
+  return out;
+}
+
+/**
+ * The active sign-ups on this signup made with `email`, matched as sign-ups
+ * match it (`participantEmailKey`), with what the returning-participant
+ * cookie needs to remember each. The email stands in for the edit link: a
+ * participant who types the address they signed up with gets their sign-ups
+ * back on the page. Empty when the address made none.
+ *
+ * Guard-free: the caller has found the signup live and charged a rate limit.
+ */
+export async function findCommitmentsByEmail(
+  db: Db,
+  signupId: string,
+  email: string,
+): Promise<{ id: string; slotAt: Date | null; editToken: string }[]> {
+  const rows = await db
+    .select({ id: commitments.id, slotAt: slots.slotAt })
+    .from(commitments)
+    .innerJoin(participants, eq(participants.id, commitments.participantId))
+    .innerJoin(slots, eq(slots.id, commitments.slotId))
+    .where(
+      and(
+        eq(commitments.signupId, signupId),
+        eq(participants.signupId, signupId),
+        eq(participants.emailLower, participantEmailKey(email.trim())),
+        isActiveCommitment,
+      ),
+    )
+    .orderBy(asc(commitments.createdAt));
+  return rows.map((r) => ({ ...r, editToken: editTokenFor(r.id) }));
+}
+
+/**
  * A slot and its signup in one read, with what `whyNotTakingPlaces` asks. A
  * join rather than `readLiveSignup`, so it checks deleted_at itself.
  */

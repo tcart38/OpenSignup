@@ -40,7 +40,9 @@ declare const messages: {
       "edit": "Edit",
       "editFor": "Edit your spot for {slot}",
       "full": "Full",
-      "closed": "Closed"
+      "closed": "Closed",
+      "takenBy": "Signed up: {names}",
+      "nameWithCount": "{name} ×{count, number}"
     },
     "slot": {
       "noValue": "(no {label})",
@@ -239,6 +241,19 @@ declare const messages: {
       "dayRange": "{first} to {last}",
       "twoDays": "{first} and {second}",
       "threeDays": "{first}, {second} and {third}"
+    },
+    "findSignup": {
+      "prompt": "Already signed up?",
+      "open": "Find my signup",
+      "label": "Your email",
+      "help": "The email you signed up with. Your signups will show on this page so you can change them.",
+      "submit": "Find",
+      "finding": "Finding…",
+      "cancel": "Cancel",
+      "notFound": "No signups on this sheet use that email. Check the spelling, or use the link in your confirmation email.",
+      "invalid": "Enter a valid email address.",
+      "rateLimited": "Too many tries. Wait a few minutes and try again.",
+      "failed": "Something went wrong. Try again."
     }
   },
   "email": {

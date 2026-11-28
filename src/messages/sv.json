@@ -37,7 +37,9 @@
       "edit": "Ändra",
       "editFor": "Ändra din anmälan till {slot}",
       "full": "Fullt",
-      "closed": "Stängt"
+      "closed": "Stängt",
+      "takenBy": "Anmälda: {names}",
+      "nameWithCount": "{name} ×{count, number}"
     },
     "slot": {
       "noValue": "(utan {label})",
@@ -236,6 +238,19 @@
       "dayRange": "{first} – {last}",
       "twoDays": "{first} och {second}",
       "threeDays": "{first}, {second} och {third}"
+    },
+    "findSignup": {
+      "prompt": "Redan anmäld?",
+      "open": "Hitta min anmälan",
+      "label": "Din e-postadress",
+      "help": "E-postadressen du anmälde dig med. Dina anmälningar visas på den här sidan så att du kan ändra dem.",
+      "submit": "Hitta",
+      "finding": "Söker…",
+      "cancel": "Avbryt",
+      "notFound": "Inga anmälningar här använder den e-postadressen. Kontrollera stavningen, eller använd länken i ditt bekräftelsemejl.",
+      "invalid": "Ange en giltig e-postadress.",
+      "rateLimited": "För många försök. Vänta några minuter och försök igen.",
+      "failed": "Något gick fel. Försök igen."
     }
   },
   "email": {

@@ -22,6 +22,12 @@ export interface SignupViewSlot {
   capacity: number | null;
   status: SlotStatus;
   committed: number;
+  /**
+   * Who has signed up, in sign-up order, with the places each holds. Empty
+   * where the page has no names to show (the organizer's preview, the
+   * homepage showcase) or nobody has signed up yet.
+   */
+  names: { name: string; quantity: number }[];
 }
 
 export interface SignupViewField {

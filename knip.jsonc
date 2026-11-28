@@ -10,6 +10,8 @@
   "entry": [
     "{scripts/**/*.{ts,mjs},src/jobs/extensions/*.jobs.ts}",
     ".claude/skills/**/*.{js,mjs,ts}",
+    // Run by the Unraid image's entrypoint (Dockerfile.unraid).
+    "docker/unraid/*.mjs",
   ],
   "ignore": [
     // A design reference kit, not part of the app.

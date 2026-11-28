@@ -80,7 +80,17 @@ describe('toPublicSignup', () => {
   it('sends each slot in the shape the page renders', () => {
     expect(pub.slots).toHaveLength(1);
     expect(Object.keys(pub.slots[0]!).sort()).toEqual(
-      ['capacity', 'committed', 'hasTime', 'id', 'ref', 'slotAt', 'status', 'values'].sort(),
+      [
+        'capacity',
+        'committed',
+        'hasTime',
+        'id',
+        'names',
+        'ref',
+        'slotAt',
+        'status',
+        'values',
+      ].sort(),
     );
     expect(pub.slots[0]).toMatchObject({ committed: 2, slotAt: '2030-04-06T12:00:00.000Z' });
   });

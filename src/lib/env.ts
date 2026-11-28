@@ -48,6 +48,9 @@ const baseSchema = z.object({
   // identify themselves with a Client ID Metadata Document (and for local
   // testing). Validated in src/oauth/static-clients.ts; unset means none.
   OAUTH_STATIC_CLIENTS: z.string().optional(),
+  // Who may sign in as an organizer: comma-separated addresses and @domains
+  // (src/auth/organizer-allowlist.ts). Unset lets anyone create an account.
+  ORGANIZER_EMAILS: z.string().optional(),
 });
 
 const conditional = baseSchema.superRefine((env, ctx) => {

@@ -15,6 +15,9 @@ export const COMMIT_DIALOG_NAMESPACES = [
   'participant.fields',
   'participant.slot',
   'participant.errors',
+  // "Find my signup" under the slots (`./find-my-signup.tsx`), which the live
+  // page renders inside the same messages as the dialog.
+  'participant.findSignup',
 ] as const satisfies readonly Namespace[];
 
 /** The edit page's form (`./c/[id]/edit-form.tsx`, with `./participant-fields.tsx`). */

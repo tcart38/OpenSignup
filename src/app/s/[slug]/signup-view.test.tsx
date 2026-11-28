@@ -61,6 +61,7 @@ const SLOTS: SignupViewSlot[] = [
     capacity: 2,
     status: 'open',
     committed: 0,
+    names: [],
   },
 ];
 
@@ -190,7 +191,13 @@ describe('the sign-up dialog’s messages', () => {
       messages: messagesFor(OTHER_LOCALE, COMMIT_DIALOG_NAMESPACES),
     });
     const given = provided.at(-1)?.messages as { participant: Record<string, unknown> };
-    expect(Object.keys(given.participant).sort()).toEqual(['dialog', 'errors', 'fields', 'slot']);
+    expect(Object.keys(given.participant).sort()).toEqual([
+      'dialog',
+      'errors',
+      'fields',
+      'findSignup',
+      'slot',
+    ]);
     const strict = {
       onError: (error: Error) => {
         throw error;
@@ -560,6 +567,31 @@ describe('<SignupViewBody /> slot row', () => {
     expect(screen.queryByText(/^0 left$|of 4 spots left/)).toBeNull();
   });
 
+  it('lists who signed up under the slot, with a count for more than one spot', () => {
+    render(
+      <SignupViewBody
+        locale="en"
+        signup={SIGNUP}
+        fields={FIELDS}
+        groupByRef={null}
+        slots={[
+          {
+            ...SLOTS[0]!,
+            committed: 3,
+            capacity: 4,
+            names: [
+              { name: 'Pat', quantity: 1 },
+              { name: 'Sam', quantity: 2 },
+            ],
+          },
+        ]}
+        slug="example"
+        mode="live"
+      />,
+    );
+    expect(screen.getByText('Signed up: Pat, Sam ×2')).toBeInTheDocument();
+  });
+
   it('counts nothing on a closed signup, where every row says "Closed"', () => {
     render(
       <SignupViewBody
@@ -576,7 +608,7 @@ describe('<SignupViewBody /> slot row', () => {
     const banner = screen.getByRole('status');
     const rowLabels = screen.getAllByText('Closed').filter((label) => !banner.contains(label));
     expect(rowLabels).toHaveLength(3);
-    expect(screen.queryByText(/\d+ left|spots left|signed up/)).toBeNull();
+    expect(screen.queryByText(/\d+ left|spots left|\d+ signed up/)).toBeNull();
   });
 
   it('does not render a bare "0" for an uncapped slot', () => {
