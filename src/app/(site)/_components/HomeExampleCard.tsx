@@ -30,6 +30,7 @@ const SLOTS: SignupViewSlot[] = ROWS.map((row, i) => ({
   capacity: 2,
   status: 'open',
   committed: 0,
+  names: [],
 }));
 
 const SIGNUP = {

@@ -24,6 +24,8 @@ interface SourceSignup {
   settings: StoredSignupSettings;
   fields: SlotFieldDefinition[];
   slots: readonly SourceSlot[];
+  /** Who holds each slot's places (`namesBySlot`), where the read loaded them. */
+  namesBySlot?: Record<string, { name: string; quantity: number }[]>;
 }
 
 /**
@@ -79,6 +81,7 @@ export function toSignupViewSlots(
         ? 'closed'
         : (slot.status as SlotStatus),
       committed: committedBySlot?.[slot.id] ?? 0,
+      names: signup.namesBySlot?.[slot.id] ?? [],
     };
   });
 }

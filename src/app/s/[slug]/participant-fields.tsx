@@ -2,7 +2,7 @@ import type { InputHTMLAttributes, ReactNode, Ref } from 'react';
 import { useTranslations } from 'next-intl';
 import { NOTES_MAX_LENGTH, QUANTITY_MAX } from '@/lib/participant-limits';
 
-const INPUT_CLASS =
+export const INPUT_CLASS =
   'focus:border-brand focus:ring-brand w-full rounded-lg border border-surface-sunk px-4 py-3 focus:outline-none focus:ring-1';
 
 /**

@@ -712,5 +712,18 @@
   "auth.oauthErrors.intro": "The application that sent you here made a request we could not accept.",
   "auth.oauthErrors.noDescription": "The request could not be completed.",
   "auth.oauthErrors.nothingConnected": "Nothing was connected to your account. Close this window and try again from the application, or <home>go to the home page</home>.",
-  "auth.oauthErrors.tooManyRequests": "Too many requests. Wait {wait} and try again."
+  "auth.oauthErrors.tooManyRequests": "Too many requests. Wait {wait} and try again.",
+  "participant.signupView.takenBy": "Signed up: {names}",
+  "participant.signupView.nameWithCount": "{name} ×{count, number}",
+  "participant.findSignup.prompt": "Already signed up?",
+  "participant.findSignup.open": "Find my signup",
+  "participant.findSignup.label": "Your email",
+  "participant.findSignup.help": "The email you signed up with. Your signups will show on this page so you can change them.",
+  "participant.findSignup.submit": "Find",
+  "participant.findSignup.finding": "Finding…",
+  "participant.findSignup.cancel": "Cancel",
+  "participant.findSignup.notFound": "No signups on this sheet use that email. Check the spelling, or use the link in your confirmation email.",
+  "participant.findSignup.invalid": "Enter a valid email address.",
+  "participant.findSignup.rateLimited": "Too many tries. Wait a few minutes and try again.",
+  "participant.findSignup.failed": "Something went wrong. Try again."
 }

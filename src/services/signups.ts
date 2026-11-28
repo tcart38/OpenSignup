@@ -45,7 +45,7 @@ import {
 } from '@/schemas/signups';
 import { type SlotCreateInput, SlotCreateInputSchema } from '@/schemas/slots';
 import { listFieldsForSignup, rebuildSlotAt, validateSlotValues } from './slot-fields';
-import { committedBySlot } from './commitments';
+import { committedBySlot, namesBySlot } from './commitments';
 import {
   getSignupRowForOrganizer,
   lockOrganizersSignupsForWrite,
@@ -1007,7 +1007,15 @@ export async function getSignupRowBySlug(db: Queryable, slug: string): Promise<S
 export async function getPublicSignup(
   db: Db,
   slugOrRow: string | SignupRow | null,
-): Promise<Result<SignupWithSlots & { committedBySlot: Record<string, number> }, ServiceError>> {
+): Promise<
+  Result<
+    SignupWithSlots & {
+      committedBySlot: Record<string, number>;
+      namesBySlot: Record<string, { name: string; quantity: number }[]>;
+    },
+    ServiceError
+  >
+> {
   const row = typeof slugOrRow === 'string' ? await getSignupRowBySlug(db, slugOrRow) : slugOrRow;
   // Checked again for a row read some other way.
   if (!row || row.deletedAt) return err(serviceError('not_found', 'signup not found'));
@@ -1020,12 +1028,24 @@ export async function getPublicSignup(
     );
   }
 
-  const [signupSlots, fields, committedBySlotMap] = await Promise.all([
+  const [signupSlots, fields, names] = await Promise.all([
     listSlotsForSignup(db, row.id),
     listFieldsForSignup(db, row.id),
-    committedBySlot(db, row.id),
+    namesBySlot(db, row.id),
   ]);
-  return ok({ ...row, slots: signupSlots, fields, committedBySlot: committedBySlotMap });
+  // The counts from the same rows as the names, so the page reads them in one
+  // statement and the two always agree. Same rule as `committedBySlot`.
+  const committedBySlotMap: Record<string, number> = {};
+  for (const [slotId, held] of Object.entries(names)) {
+    committedBySlotMap[slotId] = held.reduce((sum, h) => sum + h.quantity, 0);
+  }
+  return ok({
+    ...row,
+    slots: signupSlots,
+    fields,
+    committedBySlot: committedBySlotMap,
+    namesBySlot: names,
+  });
 }
 
 /**

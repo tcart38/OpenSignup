@@ -37,7 +37,9 @@
       "edit": "Ändern",
       "editFor": "Deinen Eintrag für {slot} ändern",
       "full": "Voll",
-      "closed": "Gesperrt"
+      "closed": "Gesperrt",
+      "takenBy": "Eingetragen: {names}",
+      "nameWithCount": "{name} ×{count, number}"
     },
     "slot": {
       "noValue": "(ohne {label})",
@@ -236,6 +238,19 @@
       "dayRange": "{first} bis {last}",
       "twoDays": "{first} und {second}",
       "threeDays": "{first}, {second} und {third}"
+    },
+    "findSignup": {
+      "prompt": "Schon eingetragen?",
+      "open": "Meine Eintragung finden",
+      "label": "Deine E-Mail-Adresse",
+      "help": "Die E-Mail-Adresse, mit der du dich eingetragen hast. Deine Eintragungen erscheinen dann auf dieser Seite, damit du sie ändern kannst.",
+      "submit": "Finden",
+      "finding": "Suche…",
+      "cancel": "Abbrechen",
+      "notFound": "Keine Eintragung hier nutzt diese E-Mail-Adresse. Prüfe die Schreibweise oder nutze den Link in deiner Bestätigungs-E-Mail.",
+      "invalid": "Gib eine gültige E-Mail-Adresse ein.",
+      "rateLimited": "Zu viele Versuche. Warte ein paar Minuten und versuche es erneut.",
+      "failed": "Etwas ist schiefgelaufen. Versuche es erneut."
     }
   },
   "email": {
