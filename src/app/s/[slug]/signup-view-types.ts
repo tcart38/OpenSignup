@@ -34,6 +34,8 @@ export interface SignupViewField {
   ref: string;
   label: string;
   fieldType: SlotFieldDefinition['fieldType'];
+  /** A List field's choices, whose order its groups follow, when known. */
+  config?: SlotFieldDefinition['config'];
 }
 
 export interface SignupViewSignup {

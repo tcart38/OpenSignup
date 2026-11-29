@@ -563,7 +563,11 @@ export function useBuildState(
 
   const updateField = (
     fieldId: string,
-    patch: { name?: string; config?: SlotFieldConfig },
+    patch: {
+      name?: string;
+      config?: SlotFieldConfig;
+      renamedChoices?: { from: string; to: string }[];
+    },
   ): Promise<void> => {
     const save = withSave(async () => {
       const body: Record<string, unknown> = {};
@@ -572,6 +576,7 @@ export function useBuildState(
         body['fieldType'] = patch.config.fieldType;
         body['config'] = patch.config;
       }
+      if (patch.renamedChoices?.length) body['renamedChoices'] = patch.renamedChoices;
       const saved = await sendForData<SlotFieldDefinition>(
         'PATCH',
         `${fieldsUrl}/${fieldId}`,
@@ -579,6 +584,23 @@ export function useBuildState(
       );
       const updated = toBuildFields([saved])[0]!;
       dispatch({ type: 'REPLACE_FIELD', field: updated });
+      // The server moved the slots holding a renamed choice to its new name;
+      // show them that way here too.
+      if (patch.renamedChoices?.length) {
+        const to = new Map(patch.renamedChoices.map((r) => [r.from, r.to]));
+        for (const row of stateRef.current.rows) {
+          const held = row.values[updated.ref];
+          const next = held === undefined ? undefined : to.get(held);
+          if (next !== undefined) {
+            dispatch({
+              type: 'OPTIMISTIC_EDIT_CELL',
+              rowId: row.id,
+              fieldRef: updated.ref,
+              value: next,
+            });
+          }
+        }
+      }
       mirrorFieldChange(stateRef.current.fields.map((f) => (f.id === updated.id ? updated : f)));
     });
     const saves = fieldSavesRef.current;

@@ -24,6 +24,12 @@ export const SignupSettingsSchema = z
     requireEmail: z.boolean().default(true),
     allowNotes: z.boolean().default(true),
     showWhoSignedUp: z.boolean().default(true),
+    /**
+     * How the public page names the people on each slot: as they typed it
+     * (`full`), or first name and last initial (`firstInitial`, "Pat S.").
+     * Shortened on the server, so the full name never reaches the page.
+     */
+    nameDisplay: z.enum(['full', 'firstInitial']).default('full'),
     maxCommitmentsPerParticipant: z.number().int().positive().optional(),
     lockoutHoursBeforeSlot: z.number().int().nonnegative().default(0),
     /** The only reminder off switch. Timing is fixed: see `@/lib/reminder-lead`. */
@@ -72,6 +78,12 @@ export type StoredSignupSettings = Partial<SignupSettings>;
 export function requiresEmail(settings: unknown): boolean {
   const parsed = SignupSettingsSchema.safeParse(settings ?? {});
   return parsed.success ? parsed.data.requireEmail : true;
+}
+
+/** How a signup's public page shows names (`nameDisplay`), `full` unless set. */
+export function nameDisplayOf(settings: unknown): 'full' | 'firstInitial' {
+  const parsed = SignupSettingsSchema.safeParse(settings ?? {});
+  return parsed.success ? parsed.data.nameDisplay : 'full';
 }
 
 /**

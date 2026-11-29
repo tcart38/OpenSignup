@@ -299,6 +299,14 @@ describe('the public signup page’s metadata', () => {
 
   it('names an English signup’s language for link previews, and nothing else changes', async () => {
     storeSignup({});
+    // The signup's own preview picture (./share-image/route.tsx).
+    const image = {
+      url: `/s/${(await params.params).slug}/share-image`,
+      width: 1200,
+      height: 630,
+      type: 'image/png',
+      alt: 'Snack duty',
+    };
     expect(await generateMetadata(params)).toEqual({
       title: tabTitle('Snack duty'),
       description: 'Fruit for the team',
@@ -308,8 +316,14 @@ describe('the public signup page’s metadata', () => {
         description: 'Fruit for the team',
         type: 'website',
         locale: 'en_US',
+        images: [image],
       },
-      twitter: { card: 'summary', title: 'Snack duty', description: 'Fruit for the team' },
+      twitter: {
+        card: 'summary_large_image',
+        title: 'Snack duty',
+        description: 'Fruit for the team',
+        images: [image],
+      },
     });
   });
 

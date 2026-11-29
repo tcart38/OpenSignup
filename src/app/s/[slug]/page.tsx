@@ -50,6 +50,11 @@ function redirectPunctuatedSlug(slug: string): void {
   if (trimmed && trimmed !== slug) permanentRedirect(`/s/${trimmed}`);
 }
 
+/** The signup's own preview picture (./share-image/route.tsx), made absolute by `metadataBase`. */
+function shareImage(slug: string, title: string) {
+  return { url: `/s/${slug}/share-image`, width: 1200, height: 630, type: 'image/png', alt: title };
+}
+
 export async function generateMetadata({ params }: PageParams): Promise<Metadata> {
   const { slug } = await params;
   redirectPunctuatedSlug(slug);
@@ -80,11 +85,14 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
       description,
       type: 'website',
       locale: openGraphLocale(locale),
+      images: [shareImage(slug, sig.title)],
     },
+    // Large, for the picture ./share-image/route.tsx draws.
     twitter: {
-      card: 'summary',
+      card: 'summary_large_image',
       title: sig.title,
       description,
+      images: [shareImage(slug, sig.title)],
     },
   };
 }

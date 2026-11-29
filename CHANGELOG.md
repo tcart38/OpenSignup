@@ -4,8 +4,16 @@ All notable changes to OpenSignup are documented here. Format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Changed
+
+- **Choose how names show on the signup page.** A signup's Settings tab has "Names on the signup page": the full name, or first name and last initial ("Pat S."). It's stored as `settings.nameDisplay` (`full`, the default, or `firstInitial`), and names are shortened on the server, so the full name never reaches the page or `GET /api/public/signups/[slug]`. Responses always shows full names.
+- **A list's choices can be edited in the Fields dialog.** Edit field on a List field now shows its choices: rename, reorder, remove or add them. Renaming a choice moves the slots that use it (`PATCH /api/signups/[id]/fields/[fieldId]` takes `renamedChoices`, old to new, beside the new `config`); removing one a slot still uses is refused as before.
+- **Groups follow the list's order.** A signup grouped by a List field shows its groups in the order of the list's choices, on the Build tab and the public page alike. Before, the Build tab sorted them alphabetically and the public page by their first slot.
+- **Link previews show a large picture** for each signup: its title under the site's name, with a Sign up button, drawn on request (`/s/[slug]/opengraph-image`), and `twitter:card` is `summary_large_image`.
+
 ### Fixed
 
+- A signup grouped by a field, with every slot deleted, had no **Add a slot** left on the Build tab. It now always has one.
 - **The Unraid container no longer crash-loops on a blank field.** A blank Contact email, Governing law or Public URL, or email settings that can't send (smtp with no host, an SMTP user with no password, resend with no key), used to stop the container at once, so Unraid restarted it over and over and its log window closed before the error could be read. Each now gets a working default with a warning in the log, and email falls back to printing in the log. A start that still fails waits 60 seconds before exiting. Email from defaults to the site name and the SMTP user, which is what Gmail requires.
 
 ### Added

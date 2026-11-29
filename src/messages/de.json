@@ -378,7 +378,11 @@
         "optional": "Optional",
         "requiredHelp": "Alle bekommen per E-Mail ihren Link zum Ändern oder Austragen.",
         "requiredHelpReminders": "Alle bekommen per E-Mail ihren Link zum Ändern oder Austragen und {hours, plural, =24 {am Tag vor} one {# Stunde vor} other {# Stunden vor}} ihrer Aufgabe eine Erinnerung.",
-        "optionalHelp": "Teilnehmende können das E-Mail-Feld leer lassen. Dann bekommen sie keine E-Mails, auch keine Erinnerungen, und müssen sich ihren Link selbst speichern. Geht er verloren, können sie sich neu eintragen, und du kannst den alten Eintrag im Tab „Einträge“ entfernen."
+        "optionalHelp": "Teilnehmende können das E-Mail-Feld leer lassen. Dann bekommen sie keine E-Mails, auch keine Erinnerungen, und müssen sich ihren Link selbst speichern. Geht er verloren, können sie sich neu eintragen, und du kannst den alten Eintrag im Tab „Einträge“ entfernen.",
+        "names": "Namen auf der Eintragungsseite",
+        "namesFull": "Vollständiger Name",
+        "namesFirstInitial": "Vorname und Initiale des Nachnamens (Pat S.)",
+        "namesHelp": "Wie die Seite zeigt, wer sich für welchen Platz eingetragen hat. Unter Antworten siehst du immer die vollständigen Namen."
       },
       "language": {
         "title": "Sprache",
@@ -506,7 +510,14 @@
         "remove": "Feld entfernen",
         "cancel": "Abbrechen",
         "save": "Speichern",
-        "add": "Feld hinzufügen"
+        "add": "Feld hinzufügen",
+        "choices": "Auswahlmöglichkeiten",
+        "choicesHelp": "Gruppen folgen dieser Reihenfolge. Wenn du eine Auswahl umbenennst, werden die Plätze, die sie nutzen, mit umbenannt.",
+        "choiceLabel": "Auswahl {number, number}",
+        "removeChoice": "{choice} entfernen",
+        "addChoice": "Auswahl hinzufügen",
+        "moveChoiceUp": "{choice} nach oben",
+        "moveChoiceDown": "{choice} nach unten"
       },
       "refusal": {
         "dateTooEarly": "Das Datum muss im Jahr {year, number, ::group-off} oder später liegen.",

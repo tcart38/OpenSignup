@@ -171,6 +171,10 @@ export async function saveSignupSettingsAction(signupId: string, formData: FormD
   if (requireEmail !== formData.get('requireEmailShown')) {
     settings.requireEmail = requireEmail === 'required';
   }
+  const nameDisplay = formData.get('nameDisplay') === 'firstInitial' ? 'firstInitial' : 'full';
+  if (formData.has('nameDisplayShown') && nameDisplay !== formData.get('nameDisplayShown')) {
+    settings.nameDisplay = nameDisplay;
+  }
   if (formData.has('localeShown')) {
     const locale = formData.get('locale');
     if (locale !== formData.get('localeShown')) {

@@ -567,6 +567,34 @@ describe('<SignupViewBody /> slot row', () => {
     expect(screen.queryByText(/^0 left$|of 4 spots left/)).toBeNull();
   });
 
+  it('puts a List field’s groups in the order of its choices, not of their slots', () => {
+    const course: SignupViewField = {
+      ref: 'course',
+      label: 'Course',
+      fieldType: 'enum',
+      config: { fieldType: 'enum', choices: ['Apps', 'Mains', 'Drinks'] },
+    };
+    const slot = (id: string, value: string): SignupViewSlot => ({
+      ...SLOTS[0]!,
+      id,
+      ref: id,
+      values: { course: value, team: id },
+    });
+    render(
+      <SignupViewBody
+        locale="en"
+        signup={SIGNUP}
+        fields={[course, { ref: 'team', label: 'Team', fieldType: 'text' }]}
+        groupByRef="course"
+        slots={[slot('d1', 'Drinks'), slot('m1', 'Mains'), slot('a1', 'Apps')]}
+        slug="example"
+        mode="live"
+      />,
+    );
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    expect(headings).toEqual(['Apps', 'Mains', 'Drinks']);
+  });
+
   it('lists who signed up under the slot, with a count for more than one spot', () => {
     render(
       <SignupViewBody

@@ -92,6 +92,15 @@ export const SlotFieldUpdateInputSchema = z
     sortOrder: SortOrderSchema.optional(),
     fieldType: z.enum(FIELD_TYPES).optional(),
     config: SlotFieldConfigSchema.optional(),
+    /**
+     * List choices renamed by this update, old to new, sent with the new
+     * `config`. Slots holding an old name are moved to the new one in the same
+     * transaction, so renaming a choice people's slots use isn't refused as
+     * leaving them with a value the list no longer has.
+     */
+    renamedChoices: boundedArray(z.object({ from: ChoiceSchema, to: ChoiceSchema }).strict(), {
+      max: MAX_CHOICES,
+    }).optional(),
   })
   .strict();
 export type SlotFieldUpdateInput = z.infer<typeof SlotFieldUpdateInputSchema>;

@@ -82,8 +82,9 @@ function sheetMaxWidthClass(fieldCount: number): string {
 }
 
 /**
- * Bucket rows by the group field's value, in `locale`'s alphabetical order.
- * Empty / missing values go into `__empty__`, last.
+ * Bucket rows by the group field's value: a List field's in the order of its
+ * choices (as the public page shows them), any other in `locale`'s
+ * alphabetical order. Empty / missing values go into `__empty__`, last.
  */
 function partitionRows(
   rows: BuildRow[],
@@ -104,9 +105,17 @@ function partitionRows(
     }
     bucket.push(r);
   }
+  const rank =
+    groupField.config.fieldType === 'enum'
+      ? new Map(groupField.config.choices.map((c, i) => [c, i]))
+      : null;
   const keys = [...buckets.keys()].sort((a, b) => {
     if (a === EMPTY_GROUP_KEY) return 1;
     if (b === EMPTY_GROUP_KEY) return -1;
+    if (rank) {
+      const diff = (rank.get(a) ?? rank.size) - (rank.get(b) ?? rank.size);
+      if (diff !== 0) return diff;
+    }
     return a.localeCompare(b, locale);
   });
   return keys.map((k) => ({
@@ -136,6 +145,7 @@ function BuildSheet({
   fieldDefaults,
 }: BuildWysiwygProps) {
   const t = useTranslations('organizer.build.sheet');
+  const tGroup = useTranslations('organizer.build.group');
   const { lang } = useSignupLanguage();
   const {
     state,
@@ -454,7 +464,21 @@ function BuildSheet({
             ))}
           </div>
 
-          {groupField?.config.fieldType === 'date' && (
+          {/* With every slot deleted there are no groups, and so no group's
+              Add a slot: this one stands in, so a signup is never left with
+              no way to get a slot back. */}
+          {groups.length === 0 && (
+            <button
+              type="button"
+              onClick={() => handleAddSlot('__flat__')}
+              className="mt-5 inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-surface-sunk bg-transparent px-3.5 py-1.5 text-xs font-medium text-ink-muted transition-colors duration-180 hover:border-brand hover:bg-brand-soft hover:text-brand"
+            >
+              <Plus size={12} />
+              {tGroup('addSlot')}
+            </button>
+          )}
+
+          {groupField?.config.fieldType === 'date' && groups.length > 0 && (
             <button
               type="button"
               onClick={handleAddDate}
