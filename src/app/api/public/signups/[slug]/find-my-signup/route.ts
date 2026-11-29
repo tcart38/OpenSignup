@@ -10,6 +10,7 @@ import {
   setReturningCommitCookie,
 } from '@/lib/returning-participant';
 import { EmailSchema } from '@/schemas/common';
+import { allowsFindByEmail } from '@/schemas/signups';
 import { findCommitmentsByEmail } from '@/services/commitments';
 import { getSignupRowBySlug } from '@/services/signups';
 
@@ -37,7 +38,13 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
     }
     const notFound = serviceError('not_found', 'no sign-ups found for that email');
     const row = await getSignupRowBySlug(db, slug);
-    if (!row || row.deletedAt || row.status === 'draft' || row.status === 'archived') {
+    if (
+      !row ||
+      row.deletedAt ||
+      row.status === 'draft' ||
+      row.status === 'archived' ||
+      !allowsFindByEmail(row.settings)
+    ) {
       return fail(notFound);
     }
     const found = await findCommitmentsByEmail(db, row.id, parsed.data);

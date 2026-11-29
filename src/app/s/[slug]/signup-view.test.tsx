@@ -71,6 +71,7 @@ const SIGNUP = {
   status: 'open' as const,
   requireEmail: true,
   sendReminders: true,
+  findByEmail: true,
 };
 
 describe('<SignupViewBody mode="showcase" />', () => {
@@ -1372,5 +1373,29 @@ describe('"You\'re in." and the address the link went to', () => {
         "Save this link now: we won't email it, and only this browser remembers it.",
       ),
     ).toBeInTheDocument();
+  });
+});
+
+describe('find my signup', () => {
+  function renderLive(findByEmail: boolean) {
+    return render(
+      <SignupViewBody
+        locale="en"
+        signup={{ ...SIGNUP, findByEmail }}
+        fields={FIELDS}
+        groupByRef={null}
+        slots={[SLOTS[0]!]}
+        slug="example"
+        mode="live"
+      />,
+    );
+  }
+  it('is offered when the setting is on', () => {
+    renderLive(true);
+    expect(screen.getByText('Already signed up?')).toBeTruthy();
+  });
+  it('is hidden when the setting is off', () => {
+    renderLive(false);
+    expect(screen.queryByText('Already signed up?')).toBeNull();
   });
 });

@@ -175,6 +175,12 @@ export async function saveSignupSettingsAction(signupId: string, formData: FormD
   if (formData.has('nameDisplayShown') && nameDisplay !== formData.get('nameDisplayShown')) {
     settings.nameDisplay = nameDisplay;
   }
+  if (formData.has('findByEmailShown')) {
+    const findByEmail = formData.get('findByEmail') === 'on';
+    if (findByEmail !== (formData.get('findByEmailShown') === 'on')) {
+      settings.findByEmail = findByEmail;
+    }
+  }
   if (formData.has('localeShown')) {
     const locale = formData.get('locale');
     if (locale !== formData.get('localeShown')) {

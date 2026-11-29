@@ -9,7 +9,7 @@ import { localeOfOrganizer, localeOfSignup, offersLanguageChoice } from '@/i18n/
 import { refusalFromQuery } from '@/lib/organizer-errors';
 import { findReminderFields } from '@/lib/reminder-fields';
 import { REMINDER_LEAD_HOURS } from '@/lib/reminder-lead';
-import { nameDisplayOf, requiresEmail, sendsReminders } from '@/schemas/signups';
+import { allowsFindByEmail, nameDisplayOf, requiresEmail, sendsReminders } from '@/schemas/signups';
 import { loadSignupForOrganizer } from '@/services/signups.cached';
 import { trackOrganizerView } from '@/lib/view-tracker';
 import { FormError } from '@/components/ui/form-error';
@@ -30,6 +30,7 @@ export default async function SettingsTab({ params, searchParams }: PageParams) 
   const sig = result.value;
   const requireEmail = requiresEmail(sig.settings);
   const nameDisplay = nameDisplayOf(sig.settings);
+  const findByEmail = allowsFindByEmail(sig.settings);
   // The field reminders count from, or null when the slots have no date.
   const { dateField } = findReminderFields(sig.settings, sig.fields);
   const reminders = dateField ? { on: sendsReminders(sig.settings), label: dateField.label } : null;
@@ -68,7 +69,7 @@ export default async function SettingsTab({ params, searchParams }: PageParams) 
           value it was shown with, so Save sends only what changed
           (`saveSignupSettingsAction`). */}
       <form
-        key={`${requireEmail}-${nameDisplay}-${current ?? ''}`}
+        key={`${requireEmail}-${nameDisplay}-${findByEmail}-${current ?? ''}`}
         action={saveSignupSettingsAction.bind(null, id)}
         className="flex flex-col gap-4 rounded-xl border border-surface-sunk bg-white p-6"
       >
@@ -154,6 +155,22 @@ export default async function SettingsTab({ params, searchParams }: PageParams) 
             </div>
             <p className="mt-2 text-sm text-ink-muted">{t('signupForm.namesHelp')}</p>
           </fieldset>
+          <div>
+            <input type="hidden" name="findByEmailShown" value={findByEmail ? 'on' : 'off'} />
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                name="findByEmail"
+                defaultChecked={findByEmail}
+                aria-describedby="find-by-email-help"
+                className="h-4 w-4 accent-brand"
+              />
+              {t('signupForm.findByEmail')}
+            </label>
+            <p id="find-by-email-help" className="mt-2 text-sm text-ink-muted">
+              {t('signupForm.findByEmailHelp')}
+            </p>
+          </div>
         </section>
         {current ? <SignupLanguageSection current={current} t={t} /> : null}
         <div className="flex flex-wrap items-center gap-3">

@@ -41,6 +41,7 @@ const SIGNUP = {
   // Showcase mode renders no sign-up form, so these two are never read.
   requireEmail: true,
   sendReminders: true,
+  findByEmail: true,
 };
 
 export function HomeExampleCard() {

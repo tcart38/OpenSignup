@@ -30,6 +30,13 @@ export const SignupSettingsSchema = z
      * Shortened on the server, so the full name never reaches the page.
      */
     nameDisplay: z.enum(['full', 'firstInitial']).default('full'),
+    /**
+     * Whether the public page offers "find my signup": a participant types the
+     * email they signed up with to get their Edit links back in this browser.
+     * Off, the page hides it and the route answers as for an email with no
+     * sign-ups. The link in a participant's confirmation email works either way.
+     */
+    findByEmail: z.boolean().default(true),
     maxCommitmentsPerParticipant: z.number().int().positive().optional(),
     lockoutHoursBeforeSlot: z.number().int().nonnegative().default(0),
     /** The only reminder off switch. Timing is fixed: see `@/lib/reminder-lead`. */
@@ -78,6 +85,12 @@ export type StoredSignupSettings = Partial<SignupSettings>;
 export function requiresEmail(settings: unknown): boolean {
   const parsed = SignupSettingsSchema.safeParse(settings ?? {});
   return parsed.success ? parsed.data.requireEmail : true;
+}
+
+/** Whether a signup offers "find my signup" by email: `findByEmail`, true unless set. */
+export function allowsFindByEmail(settings: unknown): boolean {
+  const parsed = SignupSettingsSchema.safeParse(settings ?? {});
+  return parsed.success ? parsed.data.findByEmail : true;
 }
 
 /** How a signup's public page shows names (`nameDisplay`), `full` unless set. */

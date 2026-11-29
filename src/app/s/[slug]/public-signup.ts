@@ -3,6 +3,7 @@ import { slotTimeOfDay } from '@/lib/reminder-fields';
 import { shownSignupStatus, slotInLockout } from '@/lib/signup-closing';
 import {
   requiresEmail,
+  allowsFindByEmail,
   sendsReminders,
   type SignupStatus,
   type StoredSignupSettings,
@@ -51,6 +52,7 @@ export function toSignupViewSignup(
     status: shownSignupStatus(signup, now) as SignupStatus,
     requireEmail: requiresEmail(signup.settings),
     sendReminders: sendsReminders(signup.settings),
+    findByEmail: allowsFindByEmail(signup.settings),
   };
 }
 

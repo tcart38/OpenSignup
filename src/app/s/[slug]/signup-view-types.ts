@@ -47,4 +47,6 @@ export interface SignupViewSignup {
    *  reads them. */
   requireEmail: boolean;
   sendReminders: boolean;
+  /** The signup's `findByEmail` setting: whether the page offers "find my signup". */
+  findByEmail: boolean;
 }
