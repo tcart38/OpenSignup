@@ -381,7 +381,9 @@
         "names": "Namen auf der Eintragungsseite",
         "namesFull": "Vollständiger Name",
         "namesFirstInitial": "Vorname und Initiale des Nachnamens (Pat S.)",
-        "namesHelp": "Wie die Seite zeigt, wer sich für welchen Platz eingetragen hat. Unter Antworten siehst du immer die vollständigen Namen."
+        "namesHelp": "Wie die Seite zeigt, wer sich für welchen Platz eingetragen hat. Unter Antworten siehst du immer die vollständigen Namen.",
+        "findByEmail": "Eintrag per E-Mail auffindbar machen",
+        "findByEmailHelp": "An: Wer die E-Mail-Adresse eingibt, mit der er sich eingetragen hat, kann auf der Seite ändern oder absagen. Aus: Dann geht das nur mit dem Link aus der Bestätigungs-E-Mail."
       },
       "language": {
         "title": "Sprache",

@@ -3,6 +3,7 @@ import {
   SignupCreateInputSchema,
   SignupSettingsSchema,
   SignupUpdateInputSchema,
+  allowsFindByEmail,
   requiresEmail,
   sendsReminders,
 } from './signups';
@@ -25,6 +26,18 @@ describe('requiresEmail', () => {
     ['a language that is not a string', { requireEmail: false, locale: 7 }, false],
   ])('%s', (_label, settings, expected) => {
     expect(requiresEmail(settings)).toBe(expected);
+  });
+});
+
+describe('allowsFindByEmail', () => {
+  it.each([
+    ['no settings', null, true],
+    ['no findByEmail key', { requireEmail: false }, true],
+    ['findByEmail true', { findByEmail: true }, true],
+    ['findByEmail false', { findByEmail: false }, false],
+    ['settings that do not parse', { findByEmail: 'no' }, true],
+  ])('%s', (_label, settings, expected) => {
+    expect(allowsFindByEmail(settings)).toBe(expected);
   });
 });
 

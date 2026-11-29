@@ -381,7 +381,9 @@
         "names": "Names on the signup page",
         "namesFull": "Full name",
         "namesFirstInitial": "First name and last initial (Pat S.)",
-        "namesHelp": "How the page shows who signed up for each slot. You always see full names on Responses."
+        "namesHelp": "How the page shows who signed up for each slot. You always see full names on Responses.",
+        "findByEmail": "Let people find their sign-up by email",
+        "findByEmailHelp": "On, anyone who types the email they signed up with can change or cancel from the signup page. Off, they can only use the link in their confirmation email."
       },
       "language": {
         "title": "Language",

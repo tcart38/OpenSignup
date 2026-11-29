@@ -513,6 +513,7 @@ describe('Done after the check’s fix', () => {
         requireEmail: true,
         allowNotes: true,
         showWhoSignedUp: true,
+        findByEmail: true,
         nameDisplay: 'full',
         lockoutHoursBeforeSlot: 0,
         sendReminders: true,

@@ -320,7 +320,9 @@
         "names": "Namn på anmälningssidan",
         "namesFull": "Hela namnet",
         "namesFirstInitial": "Förnamn och efternamnets initial (Pat S.)",
-        "namesHelp": "Hur sidan visar vilka som anmält sig till varje pass. Under Svar ser du alltid hela namn."
+        "namesHelp": "Hur sidan visar vilka som anmält sig till varje pass. Under Svar ser du alltid hela namn.",
+        "findByEmail": "Låt folk hitta sin anmälan med e-post",
+        "findByEmailHelp": "På: den som skriver in e-postadressen hen anmälde sig med kan ändra eller avboka från sidan. Av: då går det bara med länken i bekräftelsemejlet."
       },
       "language": {
         "title": "Språk",

@@ -394,7 +394,7 @@ export function SignupViewBody(props: SignupViewProps) {
           </section>
         ))}
       </div>
-      {mode === 'live' ? <FindMySignup slug={slug} /> : null}
+      {mode === 'live' && signup.findByEmail ? <FindMySignup slug={slug} /> : null}
       {preview ? (
         // The disabled Sign up buttons' tip, as their description: in the
         // organizer's language and marked with it, which their `title`
