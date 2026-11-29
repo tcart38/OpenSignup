@@ -9,17 +9,17 @@ import { loadPublicSignup } from '@/services/signups.cached';
  * its title large, under the site's mark, so a shared link reads as a card
  * rather than a bare line. Drawn per signup on request. A signup that isn't
  * live gets the same card with the site's name alone, so the image says no
- * more than the page does.
+ * more than the page does. A route rather than an `opengraph-image` file, so
+ * only the signup page names it (`shareImage` in ../page.tsx): the
+ * edit and unsubscribe pages under this segment keep the site's image.
  */
-export const size = { width: 1200, height: 630 };
-export const contentType = 'image/png';
-export const alt = 'Sign-up sheet';
+const size = { width: 1200, height: 630 };
 
 const BRAND = '#1f6feb';
 /** The letters on the site's mark, as in src/app/icon.svg. A logo, not text to translate. */
 const MARK = 'OS';
 
-export default async function OpenGraphImage({ params }: { params: Promise<{ slug: string }> }) {
+export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const result = await loadPublicSignup(slug);
   const title = result.ok ? result.value.title : INSTANCE_NAME;
