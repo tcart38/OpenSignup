@@ -100,14 +100,42 @@ What protects what, once it's public:
 If you want organizer pages reachable only by you, put a Cloudflare Access
 rule on `/login` and `/app`.
 
-**Don't challenge the sign-up pages.** Link previews (iMessage, WhatsApp,
-Slack, Facebook) come from bots that can't pass a Cloudflare challenge. If one
-is shown, the preview is a bare domain with no title or picture. Leave Bot
-Fight Mode off and the security level below "I'm Under Attack", and keep any
-WAF challenge rule away from `/s/*`. To check, run
-`curl -sI https://your-site/s/<a-sheet>`: it should answer `200`, not `403`
-with `cf-mitigated: challenge`. The rate limits above already slow down abuse
-of the public pages.
+**Let link previews through.** Link previews (iMessage, WhatsApp, Slack,
+Facebook) are fetched by bots that can't pass a Cloudflare challenge. If one is
+shown, a shared link previews as a bare domain with no title or picture. Leave
+Bot Fight Mode off and the security level below "I'm Under Attack".
+
+If you screen visitors with a WAF custom rule that uses **Managed Challenge**,
+exclude the preview bots and the preview images from it. iMessage fetches the
+page with a user agent that names `facebookexternalhit`, then fetches the image
+separately with a plain Safari one, so the image paths need their own
+exception. For a rule that challenges visitors in the US, for example:
+
+```
+(ip.geoip.country eq "US"
+ and not cf.client.bot
+ and not http.user_agent contains "facebookexternalhit"
+ and not http.user_agent contains "Twitterbot"
+ and not ends_with(http.request.uri.path, "/share-image")
+ and not http.request.uri.path in {"/opengraph-image.png" "/twitter-image.png"})
+```
+
+The images show only a sheet's title, so letting them through gives nothing
+away.
+
+To check, send a request the way a preview bot does. Both of these should
+answer `200`, not `403` with `cf-mitigated: challenge`:
+
+```sh
+curl -sI -A "facebookexternalhit/1.1" https://your-site/s/<a-sheet>
+curl -sI https://your-site/s/<a-sheet>/share-image
+```
+
+To find which rule is challenging a request, look its `cf-ray` value up under
+**Security**, **Events** (filter by Ray ID).
+
+iMessage caches each link's preview. Once you've fixed the rule, test with a
+link you haven't sent before: links you already sent keep their old preview.
 
 ## Troubleshooting
 
