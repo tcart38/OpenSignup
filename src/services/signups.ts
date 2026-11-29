@@ -42,10 +42,12 @@ import {
   SignupCreateInputSchema,
   SignupUpdateInputSchema,
   WORKSPACE_LIST_LIMIT,
+  nameDisplayOf,
 } from '@/schemas/signups';
 import { type SlotCreateInput, SlotCreateInputSchema } from '@/schemas/slots';
 import { listFieldsForSignup, rebuildSlotAt, validateSlotValues } from './slot-fields';
 import { committedBySlot, namesBySlot } from './commitments';
+import { firstNameLastInitial } from '@/lib/display-name';
 import {
   getSignupRowForOrganizer,
   lockOrganizersSignupsForWrite,
@@ -1033,6 +1035,13 @@ export async function getPublicSignup(
     listFieldsForSignup(db, row.id),
     namesBySlot(db, row.id),
   ]);
+  // Shortened here, before the names leave the server, when the organizer
+  // asked for first name and last initial.
+  if (nameDisplayOf(row.settings) === 'firstInitial') {
+    for (const held of Object.values(names)) {
+      for (const h of held) h.name = firstNameLastInitial(h.name);
+    }
+  }
   // The counts from the same rows as the names, so the page reads them in one
   // statement and the two always agree. Same rule as `committedBySlot`.
   const committedBySlotMap: Record<string, number> = {};

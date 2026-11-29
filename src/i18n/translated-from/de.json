@@ -732,5 +732,9 @@
   "organizer.build.fieldForm.removeChoice": "Remove {choice}",
   "organizer.build.fieldForm.addChoice": "Add choice",
   "organizer.build.fieldForm.moveChoiceUp": "Move {choice} up",
-  "organizer.build.fieldForm.moveChoiceDown": "Move {choice} down"
+  "organizer.build.fieldForm.moveChoiceDown": "Move {choice} down",
+  "organizer.signupSettings.signupForm.names": "Names on the signup page",
+  "organizer.signupSettings.signupForm.namesFull": "Full name",
+  "organizer.signupSettings.signupForm.namesFirstInitial": "First name and last initial (Pat S.)",
+  "organizer.signupSettings.signupForm.namesHelp": "How the page shows who signed up for each slot. You always see full names on Responses."
 }

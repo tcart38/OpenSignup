@@ -30,6 +30,7 @@ const settings: SignupSettings = {
   requireEmail: true,
   allowNotes: true,
   showWhoSignedUp: true,
+  nameDisplay: 'full',
   lockoutHoursBeforeSlot: 0,
   sendReminders: true,
   groupByFieldRefs: [],

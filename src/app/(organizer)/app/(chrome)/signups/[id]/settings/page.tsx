@@ -9,7 +9,7 @@ import { localeOfOrganizer, localeOfSignup, offersLanguageChoice } from '@/i18n/
 import { refusalFromQuery } from '@/lib/organizer-errors';
 import { findReminderFields } from '@/lib/reminder-fields';
 import { REMINDER_LEAD_HOURS } from '@/lib/reminder-lead';
-import { requiresEmail, sendsReminders } from '@/schemas/signups';
+import { nameDisplayOf, requiresEmail, sendsReminders } from '@/schemas/signups';
 import { loadSignupForOrganizer } from '@/services/signups.cached';
 import { trackOrganizerView } from '@/lib/view-tracker';
 import { FormError } from '@/components/ui/form-error';
@@ -29,6 +29,7 @@ export default async function SettingsTab({ params, searchParams }: PageParams) 
   if (!result.ok) return null;
   const sig = result.value;
   const requireEmail = requiresEmail(sig.settings);
+  const nameDisplay = nameDisplayOf(sig.settings);
   // The field reminders count from, or null when the slots have no date.
   const { dateField } = findReminderFields(sig.settings, sig.fields);
   const reminders = dateField ? { on: sendsReminders(sig.settings), label: dateField.label } : null;
@@ -67,7 +68,7 @@ export default async function SettingsTab({ params, searchParams }: PageParams) 
           value it was shown with, so Save sends only what changed
           (`saveSignupSettingsAction`). */}
       <form
-        key={`${requireEmail}-${current ?? ''}`}
+        key={`${requireEmail}-${nameDisplay}-${current ?? ''}`}
         action={saveSignupSettingsAction.bind(null, id)}
         className="flex flex-col gap-4 rounded-xl border border-surface-sunk bg-white p-6"
       >
@@ -124,6 +125,34 @@ export default async function SettingsTab({ params, searchParams }: PageParams) 
             >
               {t('signupForm.optionalHelp')}
             </p>
+          </fieldset>
+          {/* How the public page names the people on each slot. */}
+          <fieldset>
+            <legend className="text-sm font-medium">{t('signupForm.names')}</legend>
+            <input type="hidden" name="nameDisplayShown" value={nameDisplay} />
+            <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+              <label className="flex cursor-pointer items-center gap-2 text-sm">
+                <input
+                  type="radio"
+                  name="nameDisplay"
+                  value="full"
+                  defaultChecked={nameDisplay === 'full'}
+                  className="h-4 w-4 accent-brand"
+                />
+                {t('signupForm.namesFull')}
+              </label>
+              <label className="flex cursor-pointer items-center gap-2 text-sm">
+                <input
+                  type="radio"
+                  name="nameDisplay"
+                  value="firstInitial"
+                  defaultChecked={nameDisplay === 'firstInitial'}
+                  className="h-4 w-4 accent-brand"
+                />
+                {t('signupForm.namesFirstInitial')}
+              </label>
+            </div>
+            <p className="mt-2 text-sm text-ink-muted">{t('signupForm.namesHelp')}</p>
           </fieldset>
         </section>
         {current ? <SignupLanguageSection current={current} t={t} /> : null}

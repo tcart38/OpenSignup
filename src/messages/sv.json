@@ -317,7 +317,11 @@
         "optional": "Valfritt",
         "requiredHelp": "Alla får ett mejl med sin länk för att ändra eller avboka.",
         "requiredHelpReminders": "Alla får ett mejl med sin länk för att ändra eller avboka, och en påminnelse {hours, plural, =24 {dagen före} one {# timme före} other {# timmar före}} sitt pass.",
-        "optionalHelp": "Deltagarna kan lämna e-postfältet tomt. Då får de inga mejl, inte ens påminnelser, så de behöver spara sin länk. Om de tappar bort den kan de anmäla sig igen, och du kan ta bort den gamla anmälan på fliken Anmälningar."
+        "optionalHelp": "Deltagarna kan lämna e-postfältet tomt. Då får de inga mejl, inte ens påminnelser, så de behöver spara sin länk. Om de tappar bort den kan de anmäla sig igen, och du kan ta bort den gamla anmälan på fliken Anmälningar.",
+        "names": "Namn på anmälningssidan",
+        "namesFull": "Hela namnet",
+        "namesFirstInitial": "Förnamn och efternamnets initial (Pat S.)",
+        "namesHelp": "Hur sidan visar vilka som anmält sig till varje pass. Under Svar ser du alltid hela namn."
       },
       "language": {
         "title": "Språk",

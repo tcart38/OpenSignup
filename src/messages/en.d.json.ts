@@ -381,7 +381,11 @@ declare const messages: {
         "optional": "Optional",
         "requiredHelp": "We email everyone their link to change or cancel.",
         "requiredHelpReminders": "We email everyone their link to change or cancel, and a reminder {hours, plural, =24 {the day before} one {# hour before} other {# hours before}} their slot.",
-        "optionalHelp": "People can leave it blank. They get no emails, not even reminders, so they need to save their link. If they lose it, they can sign up again and you can remove the old one on the Responses tab."
+        "optionalHelp": "People can leave it blank. They get no emails, not even reminders, so they need to save their link. If they lose it, they can sign up again and you can remove the old one on the Responses tab.",
+        "names": "Names on the signup page",
+        "namesFull": "Full name",
+        "namesFirstInitial": "First name and last initial (Pat S.)",
+        "namesHelp": "How the page shows who signed up for each slot. You always see full names on Responses."
       },
       "language": {
         "title": "Language",
