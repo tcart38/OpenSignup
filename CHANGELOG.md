@@ -14,6 +14,7 @@ All notable changes to OpenSignup are documented here. Format follows [Keep a Ch
 ### Fixed
 
 - A signup grouped by a field, with every slot deleted, had no **Add a slot** left on the Build tab. It now always has one.
+- **The Unraid container no longer crash-loops on a blank field.** A blank Contact email, Governing law or Public URL, or email settings that can't send (smtp with no host, an SMTP user with no password, resend with no key), used to stop the container at once, so Unraid restarted it over and over and its log window closed before the error could be read. Each now gets a working default with a warning in the log, and email falls back to printing in the log. A start that still fails waits 60 seconds before exiting. Email from defaults to the site name and the SMTP user, which is what Gmail requires.
 
 ### Added
 

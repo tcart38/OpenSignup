@@ -100,3 +100,11 @@ What protects what, once it's public:
 Extra protection Cloudflare gives for free, worth turning on: Bot Fight Mode,
 and a Cloudflare Access rule on `/login` and `/app` if you want organizer
 pages reachable only by you.
+
+## Troubleshooting
+
+If the site doesn't load, open the container's log (or run
+`docker logs OpenSignup` in the Unraid terminal). Lines starting with
+`opensignup: WARNING:` name each setting that's blank or can't work, and what
+the container did instead. A start that fails outright waits 60 seconds before
+exiting, so the error stays readable.
