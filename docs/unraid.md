@@ -97,9 +97,17 @@ What protects what, once it's public:
 - **HTTPS** is Cloudflare's job. Set Public URL to the `https://` address,
   and the session cookies are marked secure.
 
-Extra protection Cloudflare gives for free, worth turning on: Bot Fight Mode,
-and a Cloudflare Access rule on `/login` and `/app` if you want organizer
-pages reachable only by you.
+If you want organizer pages reachable only by you, put a Cloudflare Access
+rule on `/login` and `/app`.
+
+**Don't challenge the sign-up pages.** Link previews (iMessage, WhatsApp,
+Slack, Facebook) come from bots that can't pass a Cloudflare challenge. If one
+is shown, the preview is a bare domain with no title or picture. Leave Bot
+Fight Mode off and the security level below "I'm Under Attack", and keep any
+WAF challenge rule away from `/s/*`. To check, run
+`curl -sI https://your-site/s/<a-sheet>`: it should answer `200`, not `403`
+with `cf-mitigated: challenge`. The rate limits above already slow down abuse
+of the public pages.
 
 ## Troubleshooting
 

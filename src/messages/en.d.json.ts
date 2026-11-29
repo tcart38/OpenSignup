@@ -346,7 +346,8 @@ declare const messages: {
       "tabTitle": "Signup not found",
       "notFound": {
         "title": "We can't find this signup",
-        "body": "It may have been deleted, or it may belong to a different account. You're signed in as <account>{email}</account>."
+        "bo;
+export default messages;eted, or it may belong to a different account. You're signed in as <account>{email}</account>."
       },
       "failed": {
         "title": "We couldn't open this signup",
