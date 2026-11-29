@@ -40,7 +40,7 @@ export function NotesAndSpots({
   notes,
   spots,
 }: {
-  notes: { defaultValue?: string; placeholder?: string };
+  notes: { defaultValue?: string };
   spots?: { max: number | undefined; defaultValue: number; describedBy: string | undefined };
 }) {
   const t = useTranslations('participant.fields');

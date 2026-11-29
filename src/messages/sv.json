@@ -69,7 +69,6 @@
       "signingUp": "Skickar anmälan…",
       "didYouMean": "Menade du <suggestion>{email}</suggestion>?",
       "emailHelp": "Vi mejlar dig en länk för att ändra eller avboka{reminder, select, yes {, och en påminnelse innan det är dags} other {}}. Utan e-post behöver du spara länken som visas när du har anmält dig.",
-      "notesPlaceholder": "Allergier, önskemål m.m.",
       "seeAlternatives": "Visa alternativ",
       "unreachable": {
         "message": "Det gick inte att nå servern.",

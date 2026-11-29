@@ -69,7 +69,6 @@
       "signingUp": "Wird eingetragen…",
       "didYouMean": "Meintest du <suggestion>{email}</suggestion>?",
       "emailHelp": "Wir schicken dir per E-Mail einen Link zum Ändern oder Austragen{reminder, select, yes { und eine Erinnerung, bevor es so weit ist} other {}}. Gibst du keine E-Mail an, speichere dir den Link, den wir dir nach dem Eintragen zeigen.",
-      "notesPlaceholder": "Allergien, Wünsche usw.",
       "seeAlternatives": "Alternativen ansehen",
       "unreachable": {
         "message": "Der Server ist nicht erreichbar.",

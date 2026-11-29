@@ -45,7 +45,6 @@
   "participant.dialog.signingUp": "Signing up…",
   "participant.dialog.didYouMean": "Did you mean <suggestion>{email}</suggestion>?",
   "participant.dialog.emailHelp": "We'll email you your link to change or cancel{reminder, select, yes {, and a reminder before your slot} other {}}. Without an email, save the link we show you after you sign up.",
-  "participant.dialog.notesPlaceholder": "Allergies, preferences, etc.",
   "participant.dialog.seeAlternatives": "See alternatives",
   "participant.dialog.unreachable.message": "Couldn't reach the server.",
   "participant.dialog.unreachable.suggestion": "Check your connection and try again.",
