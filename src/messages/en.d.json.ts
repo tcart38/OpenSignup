@@ -72,7 +72,6 @@ declare const messages: {
       "signingUp": "Signing up…",
       "didYouMean": "Did you mean <suggestion>{email}</suggestion>?",
       "emailHelp": "We'll email you your link to change or cancel{reminder, select, yes {, and a reminder before your slot} other {}}. Without an email, save the link we show you after you sign up.",
-      "notesPlaceholder": "Allergies, preferences, etc.",
       "seeAlternatives": "See alternatives",
       "unreachable": {
         "message": "Couldn't reach the server.",

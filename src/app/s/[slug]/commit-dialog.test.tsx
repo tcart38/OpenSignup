@@ -1213,10 +1213,8 @@ describe('<CommitDialog /> sheet', () => {
       expect(screen.getByLabelText(say('fields.name'))).toBeInTheDocument();
       const email = screen.getByLabelText(say('fields.emailOptional'));
       expect(email).toHaveAccessibleDescription(say('dialog.emailHelp'));
-      expect(screen.getByLabelText(say('fields.notes'))).toHaveAttribute(
-        'placeholder',
-        say('dialog.notesPlaceholder'),
-      );
+      // Blank: the label says what the box is for.
+      expect(screen.getByLabelText(say('fields.notes'))).not.toHaveAttribute('placeholder');
       expect(screen.getByLabelText(say('fields.spots'))).toBeInTheDocument();
       expect(screen.getByRole('button', { name: say('dialog.cancel') })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: say('dialog.confirm') })).toBeInTheDocument();

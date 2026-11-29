@@ -588,7 +588,7 @@ export default function CommitDialog({
               )}
             </div>
             <NotesAndSpots
-              notes={{ placeholder: t('notesPlaceholder') }}
+              notes={{}}
               spots={
                 askQuantity
                   ? {

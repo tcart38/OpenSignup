@@ -6,6 +6,7 @@ All notable changes to OpenSignup are documented here. Format follows [Keep a Ch
 
 ### Changed
 
+- The sign-up form's Notes box is blank, with no "Allergies, preferences, etc." placeholder: its label says what it's for, and the example didn't fit every signup.
 - **Choose how names show on the signup page.** A signup's Settings tab has "Names on the signup page": the full name, or first name and last initial ("Pat S."). It's stored as `settings.nameDisplay` (`full`, the default, or `firstInitial`), and names are shortened on the server, so the full name never reaches the page or `GET /api/public/signups/[slug]`. Responses always shows full names.
 - **A list's choices can be edited in the Fields dialog.** Edit field on a List field now shows its choices: rename, reorder, remove or add them. Renaming a choice moves the slots that use it (`PATCH /api/signups/[id]/fields/[fieldId]` takes `renamedChoices`, old to new, beside the new `config`); removing one a slot still uses is refused as before.
 - **Groups follow the list's order.** A signup grouped by a List field shows its groups in the order of the list's choices, on the Build tab and the public page alike. Before, the Build tab sorted them alphabetically and the public page by their first slot.
