@@ -445,7 +445,14 @@
         "remove": "Ta bort fält",
         "cancel": "Avbryt",
         "save": "Spara",
-        "add": "Lägg till fält"
+        "add": "Lägg till fält",
+        "choices": "Alternativ",
+        "choicesHelp": "Grupperna visas i den här ordningen. Byter du namn på ett alternativ flyttas passen som använder det med.",
+        "choiceLabel": "Alternativ {number, number}",
+        "removeChoice": "Ta bort {choice}",
+        "addChoice": "Lägg till alternativ",
+        "moveChoiceUp": "Flytta upp {choice}",
+        "moveChoiceDown": "Flytta ner {choice}"
       },
       "refusal": {
         "dateTooEarly": "Datum kan inte vara före år {year, number, ::group-off}.",

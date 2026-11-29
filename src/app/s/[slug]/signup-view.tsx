@@ -117,7 +117,17 @@ function groupSlots(
       map.set(key, { key, label, slots: [slot] });
     }
   }
-  return [...map.values()];
+  const groups = [...map.values()];
+  // A List field's groups go in the order of its choices, as the organizer
+  // set them (and as the Build tab shows them); a value no longer in the list
+  // comes after, and "no value" last. Other fields keep first-slot order.
+  if (groupField.config?.fieldType === 'enum') {
+    const rank = new Map(groupField.config.choices.map((c, i) => [c, i]));
+    const at = (key: string) =>
+      key === '__unset__' ? Number.MAX_SAFE_INTEGER : (rank.get(key) ?? rank.size);
+    groups.sort((a, b) => at(a.key) - at(b.key));
+  }
+  return groups;
 }
 
 /**

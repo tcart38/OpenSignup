@@ -81,8 +81,9 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
       type: 'website',
       locale: openGraphLocale(locale),
     },
+    // Large, for the picture ./opengraph-image.tsx draws.
     twitter: {
-      card: 'summary',
+      card: 'summary_large_image',
       title: sig.title,
       description,
     },

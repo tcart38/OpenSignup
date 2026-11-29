@@ -725,5 +725,12 @@
   "participant.findSignup.notFound": "No signups on this sheet use that email. Check the spelling, or use the link in your confirmation email.",
   "participant.findSignup.invalid": "Enter a valid email address.",
   "participant.findSignup.rateLimited": "Too many tries. Wait a few minutes and try again.",
-  "participant.findSignup.failed": "Something went wrong. Try again."
+  "participant.findSignup.failed": "Something went wrong. Try again.",
+  "organizer.build.fieldForm.choices": "Choices",
+  "organizer.build.fieldForm.choicesHelp": "Groups follow this order. Renaming a choice moves the slots that use it.",
+  "organizer.build.fieldForm.choiceLabel": "Choice {number, number}",
+  "organizer.build.fieldForm.removeChoice": "Remove {choice}",
+  "organizer.build.fieldForm.addChoice": "Add choice",
+  "organizer.build.fieldForm.moveChoiceUp": "Move {choice} up",
+  "organizer.build.fieldForm.moveChoiceDown": "Move {choice} down"
 }

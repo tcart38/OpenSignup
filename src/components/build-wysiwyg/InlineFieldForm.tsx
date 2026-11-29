@@ -1,11 +1,18 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { InlineNote } from '@/components/ui/inline-note';
 import { FIELD_TYPE_META } from '../build-shared/fieldTypes';
-import { FIELD_TYPES, configFor, type FieldType } from '@/schemas/slot-field-basics';
+import {
+  FIELD_TYPES,
+  CHOICE_MAX_LENGTH,
+  MAX_CHOICES,
+  configFor,
+  sanitizeEnumChoices,
+  type FieldType,
+} from '@/schemas/slot-field-basics';
 import type { SlotFieldConfig } from '@/schemas/slot-fields';
 import { REMINDER_LEAD_HOURS } from '@/lib/reminder-lead';
 import type { BuildField } from '../build-shared/useBuildState';
@@ -32,10 +39,24 @@ type InlineFieldFormProps = {
    * `reminder` is present only when editing a field whose (current) type is
    * date: whether this field should be the one reminders are sent for.
    */
-  onSave: (input: { name: string; config: SlotFieldConfig; reminder?: boolean }) => void;
+  onSave: (input: {
+    name: string;
+    config: SlotFieldConfig;
+    reminder?: boolean;
+    /** List choices renamed here, old to new, so their slots move too. */
+    renamedChoices?: { from: string; to: string }[];
+  }) => void;
   onCancel: () => void;
   onDelete?: () => void;
 };
+
+/** `items` with the one at `from` moved to `to`. */
+function move<T>(items: T[], from: number, to: number): T[] {
+  const next = [...items];
+  const [item] = next.splice(from, 1);
+  if (item !== undefined) next.splice(to, 0, item);
+  return next;
+}
 
 export function InlineFieldForm({
   formMode,
@@ -56,6 +77,13 @@ export function InlineFieldForm({
   const [name, setName] = useState(initialName);
   const [type, setType] = useState<FieldType>(initialType);
   const [reminder, setReminder] = useState(isEdit && reminderFieldRef === editingRef);
+  // A List field's choices, each with the name it was saved under (null for
+  // one added here), so a rename can be told apart from a remove and an add.
+  const [choices, setChoices] = useState<{ original: string | null; value: string }[]>(() =>
+    isEdit && formMode.field.config.fieldType === 'enum'
+      ? formMode.field.config.choices.map((c) => ({ original: c, value: c }))
+      : [],
+  );
   const nameRef = useRef<HTMLInputElement>(null);
   const reminderTitleId = useId();
   const reminderHelpId = useId();
@@ -77,12 +105,30 @@ export function InlineFieldForm({
     // type's default. Enum options land via the inline EnumPicker, not here:
     // the server schema requires choices.min(1), so an enum field starts with
     // a placeholder option that the organizer renames (or replaces).
-    const config: SlotFieldConfig =
+    let config: SlotFieldConfig =
       isEdit && formMode.field.config.fieldType === type
         ? formMode.field.config
         : configFor(type, [defaults.firstChoice]);
-    onSave(showReminder ? { name: trimmed, config, reminder } : { name: trimmed, config });
+    let renamedChoices: { from: string; to: string }[] = [];
+    if (type === 'enum' && isEdit && formMode.field.config.fieldType === 'enum') {
+      const kept = [...new Set(sanitizeEnumChoices(choices.map((c) => c.value)))];
+      config = configFor('enum', kept.length ? kept : [defaults.firstChoice]);
+      const names = new Set(config.fieldType === 'enum' ? config.choices : []);
+      renamedChoices = choices
+        .map((c) => ({ from: c.original, to: c.value.trim() }))
+        .filter(
+          (r): r is { from: string; to: string } =>
+            r.from !== null && r.to !== '' && r.to !== r.from && names.has(r.to),
+        );
+    }
+    onSave({
+      name: trimmed,
+      config,
+      ...(showReminder ? { reminder } : {}),
+      ...(renamedChoices.length ? { renamedChoices } : {}),
+    });
   };
+  const showChoices = type === 'enum' && isEdit && formMode.field.config.fieldType === 'enum';
 
   return (
     <div>
@@ -146,6 +192,74 @@ export function InlineFieldForm({
           })}
         </div>
       </div>
+
+      {showChoices && (
+        <div className="mb-2.5">
+          <span className="text-[11px] font-medium text-ink-muted">{t('fieldForm.choices')}</span>
+          <p className="text-[11px] leading-[1.35] text-ink-muted">{t('fieldForm.choicesHelp')}</p>
+          <ul className="mt-1 flex flex-col gap-1">
+            {choices.map((c, i) => (
+              <li key={`${c.original ?? 'new'}-${i}`} className="flex items-center gap-1">
+                <input
+                  value={c.value}
+                  lang={lang}
+                  maxLength={CHOICE_MAX_LENGTH}
+                  aria-label={t('fieldForm.choiceLabel', { number: i + 1 })}
+                  onChange={(e) =>
+                    setChoices((all) =>
+                      all.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)),
+                    )
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      save();
+                    }
+                  }}
+                  className="w-full rounded-md border border-surface-sunk bg-white px-2 py-1 text-xs text-ink outline-none focus:border-brand"
+                />
+                <button
+                  type="button"
+                  disabled={i === 0}
+                  onClick={() => setChoices((all) => move(all, i, i - 1))}
+                  aria-label={t('fieldForm.moveChoiceUp', { choice: c.value || String(i + 1) })}
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-ink-muted hover:bg-surface-raised disabled:opacity-40"
+                >
+                  <ArrowUp size={12} />
+                </button>
+                <button
+                  type="button"
+                  disabled={i === choices.length - 1}
+                  onClick={() => setChoices((all) => move(all, i, i + 1))}
+                  aria-label={t('fieldForm.moveChoiceDown', { choice: c.value || String(i + 1) })}
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-ink-muted hover:bg-surface-raised disabled:opacity-40"
+                >
+                  <ArrowDown size={12} />
+                </button>
+                <button
+                  type="button"
+                  disabled={choices.length <= 1}
+                  onClick={() => setChoices((all) => all.filter((_, j) => j !== i))}
+                  aria-label={t('fieldForm.removeChoice', { choice: c.value || String(i + 1) })}
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-ink-muted hover:bg-surface-raised hover:text-danger disabled:opacity-40"
+                >
+                  <X size={12} />
+                </button>
+              </li>
+            ))}
+          </ul>
+          {choices.length < MAX_CHOICES && (
+            <button
+              type="button"
+              onClick={() => setChoices((all) => [...all, { original: null, value: '' }])}
+              className="mt-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-[11px] font-medium text-brand hover:bg-brand-soft"
+            >
+              <Plus size={11} />
+              {t('fieldForm.addChoice')}
+            </button>
+          )}
+        </div>
+      )}
 
       {showReminder && (
         <div className="mb-2.5 border-t border-surface-sunk pt-2.5">

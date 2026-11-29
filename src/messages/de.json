@@ -506,7 +506,14 @@
         "remove": "Feld entfernen",
         "cancel": "Abbrechen",
         "save": "Speichern",
-        "add": "Feld hinzufügen"
+        "add": "Feld hinzufügen",
+        "choices": "Auswahlmöglichkeiten",
+        "choicesHelp": "Gruppen folgen dieser Reihenfolge. Wenn du eine Auswahl umbenennst, werden die Plätze, die sie nutzen, mit umbenannt.",
+        "choiceLabel": "Auswahl {number, number}",
+        "removeChoice": "{choice} entfernen",
+        "addChoice": "Auswahl hinzufügen",
+        "moveChoiceUp": "{choice} nach oben",
+        "moveChoiceDown": "{choice} nach unten"
       },
       "refusal": {
         "dateTooEarly": "Das Datum muss im Jahr {year, number, ::group-off} oder später liegen.",

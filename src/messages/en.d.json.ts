@@ -509,7 +509,14 @@ declare const messages: {
         "remove": "Remove field",
         "cancel": "Cancel",
         "save": "Save",
-        "add": "Add field"
+        "add": "Add field",
+        "choices": "Choices",
+        "choicesHelp": "Groups follow this order. Renaming a choice moves the slots that use it.",
+        "choiceLabel": "Choice {number, number}",
+        "removeChoice": "Remove {choice}",
+        "addChoice": "Add choice",
+        "moveChoiceUp": "Move {choice} up",
+        "moveChoiceDown": "Move {choice} down"
       },
       "refusal": {
         "dateTooEarly": "Dates must be in {year, number, ::group-off} or later.",

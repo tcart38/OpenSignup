@@ -989,6 +989,56 @@ describe('slot-fields service (db)', () => {
       expect(field?.fieldType).toBe('number');
     });
 
+    async function listFieldWithSlots(
+      title: string,
+      values: string[],
+    ): Promise<{ fieldId: string; slotIds: string[] }> {
+      const sigId = await createTestSignup(fx, title);
+      const created = await addField(fx.db, fx.actor, sigId, {
+        ref: 'qty',
+        label: 'Course',
+        fieldType: 'enum',
+        config: { fieldType: 'enum', choices: ['Apps', 'Mains', 'Drinks'] },
+      });
+      if (!created.ok) throw new Error('setup failed');
+      const slotIds: string[] = [];
+      for (const qty of values) {
+        const slot = await addSlot(fx.db, fx.actor, sigId, { values: { qty } });
+        if (!slot.ok) throw new Error(`slot setup failed: ${JSON.stringify(slot)}`);
+        slotIds.push(slot.value.id);
+      }
+      return { fieldId: created.value.id, slotIds };
+    }
+
+    it('moves slots to a renamed list choice', async () => {
+      const { fieldId, slotIds } = await listFieldWithSlots('Rename a choice', [
+        'Apps',
+        'Mains',
+        'Drinks',
+      ]);
+
+      const r = await updateField(fx.db, fx.actor, fieldId, {
+        fieldType: 'enum',
+        config: { fieldType: 'enum', choices: ['Starters', 'Mains', 'Drinks', 'Desserts'] },
+        renamedChoices: [{ from: 'Apps', to: 'Starters' }],
+      });
+      expect(r.ok, JSON.stringify(r)).toBe(true);
+      expect(await storedQty(slotIds)).toEqual(['Starters', 'Mains', 'Drinks']);
+    });
+
+    it('still refuses removing a list choice a slot holds', async () => {
+      const { fieldId, slotIds } = await listFieldWithSlots('Remove a used choice', ['Drinks']);
+
+      const r = await updateField(fx.db, fx.actor, fieldId, {
+        fieldType: 'enum',
+        config: { fieldType: 'enum', choices: ['Apps', 'Mains'] },
+        renamedChoices: [{ from: 'Apps', to: 'Apps' }],
+      });
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.error.details).toMatchObject({ reason: 'invalidates_slot_values' });
+      expect(await storedQty(slotIds)).toEqual(['Drinks']);
+    });
+
     it('refuses a Number field becoming Text too short for a stored number', async () => {
       const { fieldId, slotIds } = await numberFieldWithSlots('Number to short text', [12345]);
 

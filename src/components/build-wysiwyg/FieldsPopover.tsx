@@ -31,7 +31,11 @@ type FieldsPopoverProps = {
    */
   onUpdateField: (
     fieldId: string,
-    patch: { name?: string; config?: SlotFieldConfig },
+    patch: {
+      name?: string;
+      config?: SlotFieldConfig;
+      renamedChoices?: { from: string; to: string }[];
+    },
   ) => Promise<void>;
   onDeleteField: (fieldId: string) => void;
   onMoveField: (fieldId: string, toIdx: number) => void;
@@ -104,10 +108,14 @@ function FieldsPopoverBody({
           reminderFieldRef={reminderFieldRef}
           reminderFieldLabel={reminderField?.name ?? null}
           onCancel={() => setFormMode(null)}
-          onSave={({ name, config, reminder }) => {
+          onSave={({ name, config, reminder, renamedChoices }) => {
             if (formMode.mode === 'edit') {
               const field = formMode.field;
-              const updated = onUpdateField(field.id, { name, config });
+              const updated = onUpdateField(field.id, {
+                name,
+                config,
+                ...(renamedChoices?.length ? { renamedChoices } : {}),
+              });
               if (reminder !== undefined) {
                 const turnOn = reminder && reminderFieldRef !== field.ref;
                 const turnOff = !reminder && reminderFieldRef === field.ref;

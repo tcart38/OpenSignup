@@ -4,6 +4,16 @@ All notable changes to OpenSignup are documented here. Format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Changed
+
+- **A list's choices can be edited in the Fields dialog.** Edit field on a List field now shows its choices: rename, reorder, remove or add them. Renaming a choice moves the slots that use it (`PATCH /api/signups/[id]/fields/[fieldId]` takes `renamedChoices`, old to new, beside the new `config`); removing one a slot still uses is refused as before.
+- **Groups follow the list's order.** A signup grouped by a List field shows its groups in the order of the list's choices, on the Build tab and the public page alike. Before, the Build tab sorted them alphabetically and the public page by their first slot.
+- **Link previews show a large picture** for each signup: its title under the site's name, with a Sign up button, drawn on request (`/s/[slug]/opengraph-image`), and `twitter:card` is `summary_large_image`.
+
+### Fixed
+
+- A signup grouped by a field, with every slot deleted, had no **Add a slot** left on the Build tab. It now always has one.
+
 ### Added
 
 - **One-container image for Unraid** (`Dockerfile.unraid`, `docs/unraid.md`): the web app, the reminder worker and a bundled Postgres in one container, with its data under `/data`. The `NEXT_PUBLIC_*` values are built as placeholders and filled in from the container's environment on each start, so one published image serves any instance. `AUTH_SECRET` and the database password are generated on first start and kept in `/data`; `DATABASE_URL` uses an outside database instead. A workflow publishes it to `ghcr.io/<owner>/opensignup`, and `unraid/opensignup.xml` is an Unraid template for it, with the logo.

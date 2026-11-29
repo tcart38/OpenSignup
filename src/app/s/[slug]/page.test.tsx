@@ -309,7 +309,11 @@ describe('the public signup page’s metadata', () => {
         type: 'website',
         locale: 'en_US',
       },
-      twitter: { card: 'summary', title: 'Snack duty', description: 'Fruit for the team' },
+      twitter: {
+        card: 'summary_large_image',
+        title: 'Snack duty',
+        description: 'Fruit for the team',
+      },
     });
   });
 

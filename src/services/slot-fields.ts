@@ -437,9 +437,16 @@ export async function updateField(
         ...(sent.fieldType !== undefined ? { fieldType: sent.fieldType } : {}),
         ...(sent.config !== undefined ? { config: sent.config } : {}),
       };
+      // A renamed list choice moves the slots that hold it, when the field
+      // is a list before and after.
+      const renames =
+        current.fieldType === 'enum' && nextDef.fieldType === 'enum'
+          ? new Map((sent.renamedChoices ?? []).map((r) => [r.from, r.to]))
+          : new Map<string, string>();
       const offending: string[] = [];
       for (const row of slotRows) {
-        const value = convertedValue(current.fieldType, nextDef.fieldType, row.values[current.ref]);
+        let value = convertedValue(current.fieldType, nextDef.fieldType, row.values[current.ref]);
+        if (typeof value === 'string' && renames.has(value)) value = renames.get(value);
         const r = validateOneValue(nextDef, value);
         if (!r.ok) offending.push(row.id);
         else if (value !== row.values[current.ref]) {
@@ -548,9 +555,12 @@ function asksForNothing(data: SlotFieldUpdateInput): boolean {
  * Anything else is kept as sent.
  */
 function withoutUnchanged(data: SlotFieldUpdateInput, row: FieldRow): SlotFieldUpdateInput {
-  const { label, fieldType, config, sortOrder, ...rest } = data;
+  const { label, fieldType, config, sortOrder, renamedChoices, ...rest } = data;
+  const configChanged = config !== undefined && !sameJson(config, row.config);
   return {
     ...rest,
+    // Renames only mean something beside the new list they rename into.
+    ...(configChanged && renamedChoices?.length ? { renamedChoices } : {}),
     ...(label !== undefined && label !== row.label ? { label } : {}),
     ...(fieldType !== undefined && fieldType !== row.fieldType ? { fieldType } : {}),
     ...(config !== undefined && !sameJson(config, row.config) ? { config } : {}),
